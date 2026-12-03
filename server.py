@@ -39,4 +39,4 @@ class RobotTestHandler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     print(f"テストサーバーを起動しました: http://127.0.0.1:5000/run")
     print("終了するには Ctrl+C を押してください。")
-    HTTPServer((127.0.0.1, 5000), RobotTestHandler).serve_forever()
+    HTTPServer(("127.0.0.1",5000), RobotTestHandler).serve_forever()
