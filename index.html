@@ -13,97 +13,173 @@
       margin: 0;
       padding: 0;
       font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
     }
-    p {
-      padding-left: 20px;
-      margin: 10px 0;
+
+    /* 上部の操作バー */
+    header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background-color: #f4f4f4;
+      border-bottom: 1px solid #ccc;
+      flex-wrap: wrap;
     }
-    /* Blocklyを表示するエリアのスタイル */
-    #blocklyDiv {
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+      margin-right: auto;
+    }
+    .file-input-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 4px;
+    }
+    input[type="text"] {
+      padding: 6px 10px;
+      font-size: 14px;
+      border: 1px solid #aaa;
+      border-radius: 4px;
+      width: 160px;
+    }
+    .button-group {
+      display: flex;
+      gap: 6px;
+    }
+    button {
+      padding: 8px 12px;
+      font-size: 14px;
+      cursor: pointer;
+      border: none;
+      border-radius: 4px;
+      color: #fff;
+    }
+    .btn-copy {
+      background-color: #6c757d;
+    }
+    .btn-copy:hover {
+      background-color: #545b62;
+    }
+    .btn-send {
+      background-color: #007bff;
+    }
+    .btn-send:hover {
+      background-color: #0056b3;
+    }
+
+    /* 左右分割のメインエリア */
+    #mainContainer {
+      display: flex;
+      flex: 1;
       height: calc(100% - 60px);
-      width: 100%;
+      overflow: hidden;
+    }
+
+    /* 左側：Blocklyエリア */
+    #blocklyDiv {
+      flex: 7;
+      height: 100%;
+    }
+
+    /* 右側：Pythonコード表示エリア */
+    #codePanel {
+      flex: 3;
+      height: 100%;
+      background-color: #1e1e1e;
+      color: #d4d4d4;
+      display: flex;
+      flex-direction: column;
+      border-left: 2px solid #444;
+    }
+    #codeHeader {
+      padding: 8px 14px;
+      background-color: #2d2d2d;
+      font-size: 13px;
+      color: #ccc;
+      border-bottom: 1px solid #444;
+    }
+    #codeOutput {
+      flex: 1;
+      margin: 0;
+      padding: 14px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow: auto;
+      white-space: pre-wrap;
     }
   </style>
 </head>
 <body>
 
-  <p>ロボット制御プラットフォーム</p>
-  <button onclick="sendPythonCode()" style="padding: 8px 16px; cursor: pointer;">
-      Pythonコードを生成・送信
-  </button>
-  
-  <div id="blocklyDiv"></div>
+  <header>
+    <h1>ロボット制御プラットフォーム</h1>
+    <div class="file-input-group">
+      <label for="fileNameInput">ファイル名:</label>
+      <input type="text" id="fileNameInput" value="robot_main.py" placeholder="例: main.py">
+    </div>
+    <div class="button-group">
+      <button class="btn-copy" onclick="copyPythonCode()">コードをコピー</button>
+      <button class="btn-send" onclick="sendPythonFile()">PythonファイルをPOST送信</button>
+    </div>
+  </header>
+
+  <div id="mainContainer">
+    <div id="blocklyDiv"></div>
+    <div id="codePanel">
+      <div id="codeHeader">生成されたPythonコード（リアルタイム）</div>
+      <pre id="codeOutput"># ブロックを配置するとここにPythonコードが表示されます</pre>
+    </div>
+  </div>
 
   <script>
+    // カスタムブロック定義
     Blockly.defineBlocksWithJsonArray([
-  // 前進ブロック
-  {
-    "type": "robot_move_forward",
-    "message0": "%1 cm 前進する",
-    "args0": [
-      { "type": "field_number", "name": "DISTANCE", "value": 10, "min": 1 }
-    ],
-    "previousStatement": null,
-    "nextStatement": null,
-    "colour": 230,
-    "tooltip": "指定した距離だけ前進します"
-  },
-  // 回転ブロック
-  {
-    "type": "robot_turn",
-    "message0": "%1 に %2 度 回転する",
-    "args0": [
       {
-        "type": "field_dropdown",
-        "name": "DIRECTION",
-        "options": [ ["右", "right"], ["左", "left"] ]
+        "type": "robot_move_forward",
+        "message0": "%1 cm 前進する",
+        "args0": [
+          { "type": "field_number", "name": "DISTANCE", "value": 10, "min": 1 }
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 230,
+        "tooltip": "指定した距離だけ前進します"
       },
-      { "type": "field_angle", "name": "ANGLE", "angle": 90 }
-    ],
-    "previousStatement": null,
-    "nextStatement": null,
-    "colour": 230,
-    "tooltip": "指定した方向と角度に回転します"
-  }
-]);
-// 「前進する」ブロックのPython変換ルール
-python.pythonGenerator.forBlock['robot_move_forward'] = function(block) {
-  const distance = block.getFieldValue('DISTANCE');
-  return `robot.move_forward(${distance})\n`;
-};
+      {
+        "type": "robot_turn",
+        "message0": "%1 に %2 度 回転する",
+        "args0": [
+          {
+            "type": "field_dropdown",
+            "name": "DIRECTION",
+            "options": [ ["右", "right"], ["左", "left"] ]
+          },
+          { "type": "field_angle", "name": "ANGLE", "angle": 90 }
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 230,
+        "tooltip": "指定した方向と角度に回転します"
+      }
+    ]);
 
-// 「回転する」ブロックのPython変換ルール
-python.pythonGenerator.forBlock['robot_turn'] = function(block) {
-  const direction = block.getFieldValue('DIRECTION');
-  const angle = block.getFieldValue('ANGLE');
-  return `robot.turn('${direction}', ${angle})\n`;
-};
-async function sendPythonCode() {
-  // 1. ワークスペースのブロックをPythonコードに変換
-  const code = python.pythonGenerator.workspaceToCode(workspace);
-  console.log("生成されたPythonコード:\n" + code);
+    // Python変換ルール
+    python.pythonGenerator.forBlock['robot_move_forward'] = function(block) {
+      const distance = block.getFieldValue('DISTANCE');
+      return `robot.move_forward(${distance})\n`;
+    };
 
-  // 2. サーバー（Arduino等）のURLへPOST送信
-  const serverUrl = "http://192.168.1.100:80/run"; // ← 実際のサーバーのIP・ポートに変更
+    python.pythonGenerator.forBlock['robot_turn'] = function(block) {
+      const direction = block.getFieldValue('DIRECTION');
+      const angle = block.getFieldValue('ANGLE');
+      return `robot.turn('${direction}', ${angle})\n`;
+    };
 
-  try {
-    const response = await fetch(serverUrl, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain" },
-      body: code
-    });
-    if (response.ok) {
-      alert("送信成功！\n\n" + code);
-    } else {
-      alert("サーバーエラー: " + response.status);
-    }
-  } catch (error) {
-    // サーバーがまだ立っていない場合はここでエラーになります
-    alert("送信失敗（サーバー未起動など）\n生成されたコード:\n\n" + code);
-  }
-}
-
-    // 1. ツールボックス（カテゴリ）の構成をJSONで定義
+    // ツールボックス定義
     const toolboxConfiguration = {
       'kind': 'categoryToolbox',
       'contents': [
@@ -118,13 +194,12 @@ async function sendPythonCode() {
             {'kind': 'block', 'type': 'logic_negate'},
             {'kind': 'block', 'type': 'logic_boolean'},
             {'kind': 'block', 'type': 'logic_null'},
-            {'kind': 'block', 'type': 'logic_ternary'}           
-
+            {'kind': 'block', 'type': 'logic_ternary'}
           ]
         },
         {
           'kind': 'category',
-          'name': ' 数字(Math)',
+          'name': '数字 (Math)',
           'categorystyle': 'math_category',
           'contents': [
             {'kind': 'block', 'type': 'math_number'},
@@ -176,18 +251,15 @@ async function sendPythonCode() {
           'kind': 'category',
           'name': '変数 (Variables)',
           'categorystyle': 'variable_category',
-          'custom': 'VARIABLE' // 変数はBlocklyが自動生成してくれる特殊な設定
+          'custom': 'VARIABLE'
         },
         {
           'kind': 'category',
           'name': '関数',
           'categorystyle': 'procedure_category',
-          'custom': 'PROCEDURE' // 関数はBlocklyが自動で定義・呼び出しブロックを生成
+          'custom': 'PROCEDURE'
         },
-        // --- ここから将来ロボット用を追加していくエリア ---
-        {
-          'kind': 'sep' // カテゴリ間の区切り線
-        },
+        { 'kind': 'sep' },
         {
           'kind': 'category',
           'name': 'ロボット機能',
@@ -200,16 +272,16 @@ async function sendPythonCode() {
       ]
     };
 
-    // 2. Blocklyを画面に埋め込む
+    // Blocklyの初期化
     const workspace = Blockly.inject('blocklyDiv', {
       toolbox: toolboxConfiguration,
-      grid: { // 背景にグリッド線を表示（任意）
+      grid: {
         spacing: 20,
         length: 3,
         colour: '#ccc',
         snap: true
       },
-      zoom: { // 拡大縮小ボタンを表示（任意）
+      zoom: {
         controls: true,
         wheel: true,
         startScale: 1.0,
@@ -218,6 +290,66 @@ async function sendPythonCode() {
         scaleSpeed: 1.2
       }
     });
+
+    // リアルタイムでPythonコードを更新
+    function updateCodePreview() {
+      const code = python.pythonGenerator.workspaceToCode(workspace);
+      const outputElement = document.getElementById('codeOutput');
+      outputElement.textContent = code || '# ブロックを配置するとここにPythonコードが表示されます';
+    }
+    workspace.addChangeListener(updateCodePreview);
+
+    // 入力欄からファイル名を取得
+    function getFileName() {
+      let name = document.getElementById('fileNameInput').value.trim();
+      if (!name) name = 'robot_main.py';
+      if (!name.endsWith('.py')) name += '.py';
+      return name;
+    }
+
+    // 1. 生成されたPythonコードをクリップボードにコピー
+    async function copyPythonCode() {
+      const code = python.pythonGenerator.workspaceToCode(workspace);
+      if (!code) {
+        alert("コピーするコードがありません。ブロックを配置してください。");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(code);
+        alert("Pythonコードをクリップボードにコピーしました！");
+      } catch (err) {
+        alert("コピーに失敗しました: " + err);
+      }
+    }
+
+    // 2. .pyファイルをHTTP POST送信
+    async function sendPythonFile() {
+      const code = python.pythonGenerator.workspaceToCode(workspace);
+      const fileName = getFileName();
+
+      const blob = new Blob([code], { type: 'text/x-python' });
+      const formData = new FormData();
+      formData.append('file', blob, fileName);
+
+      // テスト用サーバーのURL（実機につなぐときはIPを変更）
+      const serverUrl = "http://127.0.0.1:5000/run";
+
+      try {
+        const response = await fetch(serverUrl, {
+          method: "POST",
+          // FormDataを送る場合、Content-Typeはブラウザが自動設定するため書かない
+          body: formData
+        });
+
+        if (response.ok) {
+          alert(`送信成功！（ファイル名: ${fileName}）\n\n` + code);
+        } else {
+          alert("サーバーエラー: " + response.status);
+        }
+      } catch (error) {
+        alert(`送信失敗（サーバー未起動など）\n送信しようとしたファイル: ${fileName}\n\n` + code);
+      }
+    }
   </script>
 </body>
 </html>
