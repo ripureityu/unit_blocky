@@ -1,1 +1,2 @@
-git config --global user.name "ripureityu" user.email "tanaka.yuudai@it-mirai-h.ibk.ed.jp"
+git config --global user.name "ripureityu"
+git config --global user.email "tanaka.yuudai@it-mirai-h.ibk.ed.jp"
