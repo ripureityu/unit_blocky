@@ -37,6 +37,6 @@ class RobotTestHandler(BaseHTTPRequestHandler):
             self.end_headers()
 
 if __name__ == "__main__":
-    print(f"テストサーバーを起動しました: http://127.0.0.1:5000/run")
+    print(f"テストサーバーを起動しました: http://0.0.0.0:5000/run")
     print("終了するには Ctrl+C を押してください。")
-    HTTPServer(("127.0.0.1",5000), RobotTestHandler).serve_forever()
+    HTTPServer(("0.0.0.0",5000), RobotTestHandler).serve_forever()
