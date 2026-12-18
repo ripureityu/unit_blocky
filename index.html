@@ -390,7 +390,7 @@
       formData.append('file', blob, fileName);
 
       // テスト用サーバーのURL（実機につなぐときはIPを変更）
-      const serverUrl = "http://127.0.0.1:5000/run";
+      const serverUrl = "http://10.40.237.154:5000/run";
 
       try {
         const response = await fetch(serverUrl, {
