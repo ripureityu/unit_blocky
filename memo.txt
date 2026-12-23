@@ -1,2 +1,13 @@
 git config --global user.name "ripureityu"
 git config --global user.email "tanaka.yuudai@it-mirai-h.ibk.ed.jp"
+
+1.arudinoに電源つけてモニターを見れるようにする
+2.sshでhiyoti@IPをnewhostで追加
+3.ターミナルで
+    cd serverFolder打つ
+    python server.pyを打つ
+4.index.htmlがあるところでターミナルで
+    "python -m http.server 8000"
+    を打つ
+    👇
+ブラウザで"http://localhost:8000/index.html"を打つ
