@@ -379,33 +379,32 @@
         alert("コピーに失敗しました: " + err);
       }
     }
-
-    // 2. .pyファイルをHTTP POST送信
+// 2. .pyファイルをHTTP POST送信
     async function sendPythonFile() {
       const code = python.pythonGenerator.workspaceToCode(workspace);
       const fileName = getFileName();
 
-      const blob = new Blob([code], { type: 'text/x-python' });
-      const formData = new FormData();
-      formData.append('file', blob, fileName);
-
-      // テスト用サーバーのURL（実機につなぐときはIPを変更）
-      const serverUrl = "http://10.40.237.154:5000/run";
+      // 実際の通信先に合わせる（例: http://localhost:5000/run）
+      const serverUrl = "http://localhost:5000/run"; 
 
       try {
         const response = await fetch(serverUrl, {
           method: "POST",
-          // FormDataを送る場合、Content-Typeはブラウザが自動設定するため書かない
-          body: formData
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8",
+            "X-File-Name": fileName // サーバーにファイル名を伝える
+          },
+          // FormDataを使わず、純粋なPythonコードの文字列だけを送る
+          body: code 
         });
 
         if (response.ok) {
-          alert(`送信成功！（ファイル名: ${fileName}）\n\n` + code);
+          alert(`送信成功！（ファイル名: ${fileName}）\nサーバーに保存されました。`);
         } else {
           alert("サーバーエラー: " + response.status);
         }
       } catch (error) {
-        alert(`送信失敗（サーバー未起動など）\n送信しようとしたファイル: ${fileName}\n\n` + code);
+        alert(`送信失敗: ${error}`);
       }
     }
   </script>

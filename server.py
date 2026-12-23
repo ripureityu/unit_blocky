@@ -1,31 +1,36 @@
+import os
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
 class RobotTestHandler(BaseHTTPRequestHandler):
-    # CORS（ブラウザからの別オリジン通信）を許可するためのヘッダー
     def send_cors_headers(self):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "*")
+        # カスタムヘッダー（X-File-Name）を許可する
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-File-Name")
 
-    # ブラウザの事前確認（プリフライトリクエスト）への応答
     def do_OPTIONS(self):
         self.send_response(200)
         self.send_cors_headers()
         self.end_headers()
 
-    # POSTリクエストを受信したときの処理
     def do_POST(self):
         if self.path == "/run":
             content_length = int(self.headers.get("Content-Length", 0))
+            # ブラウザから送られたファイル名を取得
+            file_name = self.headers.get("X-File-Name", "robot_main.py")
+            # 送信されたPythonコードを読み込む
             body = self.rfile.read(content_length).decode("utf-8", errors="replace")
 
+            # --- ここでファイルを保存 ---
+            save_path = os.path.join(os.getcwd(), file_name)
+            with open(save_path, "w", encoding="utf-8") as f:
+                f.write(body)
+
             print("\n" + "=" * 40)
-            print("【通信受信】POST /run を受け取りました！")
-            print("=" * 40)
-            print(body)
+            print(f"【成功】ファイルを受信し保存しました！")
+            print(f"保存先: {save_path}")
             print("=" * 40 + "\n")
 
-            # エディタ側へ「200 OK」を返す
             self.send_response(200)
             self.send_cors_headers()
             self.send_header("Content-Type", "text/plain; charset=utf-8")
@@ -39,4 +44,4 @@ class RobotTestHandler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     print(f"テストサーバーを起動しました: http://0.0.0.0:5000/run")
     print("終了するには Ctrl+C を押してください。")
-    HTTPServer(("0.0.0.0",5000), RobotTestHandler).serve_forever()
+    HTTPServer(("0.0.0.0", 5000), RobotTestHandler).serve_forever()
